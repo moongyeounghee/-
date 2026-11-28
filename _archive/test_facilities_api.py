@@ -1,8 +1,10 @@
+import os
 import requests
 import json
 
 def test_api():
-    key = "f057b51365f28ead992af0e533cd91df9f3a469051f42f2c1ae684426c843f39"
+    # 공공데이터포털 인증키: 코드에 직접 쓰지 말고 환경변수로 넘긴다.
+    key = os.getenv("DATA_GO_KR_API_KEY")
     url = "http://apis.data.go.kr/B551177/FacilitiesInformation/getFacilitesInfo"
     params = {"serviceKey": key, "type": "json", "numOfRows": 5, "pageNo": 1}
     

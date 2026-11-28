@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 import sys
 import time
 
@@ -13,7 +14,14 @@ print("ngrok tunnel starting...")
 print("(Streamlit app must be running at localhost:8501)")
 print()
 
-ngrok.set_auth_token("3BSehgJJ4Q0vlYGhRQRAvEmv1Dz_3HTgg2GWTXsyTTwMs2e3X")
+# ngrok authtoken은 코드에 직접 쓰지 않는다.
+#   NGROK_AUTHTOKEN=...  (.env·환경변수)
+NGROK_AUTHTOKEN = os.getenv("NGROK_AUTHTOKEN")
+if not NGROK_AUTHTOKEN:
+    print("NGROK_AUTHTOKEN 환경변수가 없습니다. .env 나 셸 환경변수로 설정한 뒤 다시 실행하세요.")
+    sys.exit(1)
+
+ngrok.set_auth_token(NGROK_AUTHTOKEN)
 tunnel = ngrok.connect(8501, "http")
 public_url = tunnel.public_url
 

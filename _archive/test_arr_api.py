@@ -1,6 +1,8 @@
+import os
 import requests
 
-API_KEY = "f057b51365f28ead992af0e533cd91df9f3a469051f42f2c1ae684426c843f39"
+# 공공데이터포털 인증키: 코드에 직접 쓰지 말고 환경변수로 넘긴다.
+API_KEY = os.getenv("DATA_GO_KR_API_KEY")
 
 def test_api(url):
     params = {

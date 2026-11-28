@@ -1,8 +1,23 @@
+import os
 import requests
 import pandas as pd
 from datetime import datetime
 
-API_KEY = "f057b51365f28ead992af0e533cd91df9f3a469051f42f2c1ae684426c843f39"
+# 공공데이터포털 인증키는 코드에 직접 쓰지 않는다.
+#   DATA_GO_KR_API_KEY=...  (.env·환경변수, 배포 시 Streamlit secrets)
+def _get_data_go_kr_key():
+    """인증키는 환경변수에서 먼저 읽고, 없으면 Streamlit secrets에서 읽는다."""
+    key = os.getenv("DATA_GO_KR_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets.get("DATA_GO_KR_API_KEY")
+    except Exception:
+        return None
+
+
+API_KEY = _get_data_go_kr_key()
 BASE_URL = "http://apis.data.go.kr/B551177/AirportRailroadOperationInfo/getAirportRailroad"
 
 STN_MAP = {

@@ -1,3 +1,10 @@
+# .env 가 있으면 먼저 읽어 API 키를 환경변수로 올린다 (python-dotenv, 미설치면 건너뜀)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 import streamlit as st
 import pandas as pd
 import time
