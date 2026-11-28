@@ -1,10 +1,34 @@
+import os
 import requests
 import time
 import pandas as pd
 import streamlit as st
 
-OPENSKY_USERNAME = "moongyeounghee@gmail.com-api-client"
-OPENSKY_PASSWORD = "KAJR6qynO7oJTuC9KiZD9NdbMiF3kksE"
+
+def _get_credential(name):
+    """자격 증명은 환경변수에서 먼저 읽고, 없으면 Streamlit secrets에서 읽는다."""
+    value = os.getenv(name)
+    if value:
+        return value
+    try:
+        return st.secrets.get(name)
+    except Exception:
+        return None
+
+
+# OpenSky 자격 증명 (코드에 직접 쓰지 말 것)
+#   OPENSKY_USERNAME=...  OPENSKY_PASSWORD=...
+# 값이 없으면 OpenSky가 허용하는 익명 접근으로 동작한다(호출 한도가 낮다).
+OPENSKY_USERNAME = _get_credential("OPENSKY_USERNAME")
+OPENSKY_PASSWORD = _get_credential("OPENSKY_PASSWORD")
+
+
+def _opensky_auth():
+    """아이디·비밀번호가 모두 있을 때만 Basic 인증을 쓴다."""
+    if OPENSKY_USERNAME and OPENSKY_PASSWORD:
+        return (OPENSKY_USERNAME, OPENSKY_PASSWORD)
+    return None
+
 
 # 대륙 반경 확장 (아시아 전역 - 러시아에서 인도네시아까지)
 # lamin, lomin, lamax, lomax
@@ -19,7 +43,7 @@ BBOX = {
 def _fetch_opensky_data():
     url = "https://opensky-network.org/api/states/all"
     try:
-        resp = requests.get(url, auth=(OPENSKY_USERNAME, OPENSKY_PASSWORD), timeout=20)
+        resp = requests.get(url, auth=_opensky_auth(), timeout=20)
         if resp.status_code == 200:
             return resp.json()
         else:
